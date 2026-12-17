@@ -1,0 +1,55 @@
+{
+  "title": "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi",
+  "short_title": "Silivri Arsa Değerleme",
+  "course": "BSM419 Coğrafi Bilgi Sistemleri, Karabük Üniversitesi",
+  "advisor": "Dr. Öğr. Üyesi Sohaib K. M. Abujayyab",
+  "members": [
+    {
+      "name": "İlhan Bayazıt",
+      "student_no": "2110205068",
+      "role": "(belirlenecek)"
+    },
+    {
+      "name": "Üye 2 Ad Soyad",
+      "student_no": "",
+      "role": "(belirlenecek)"
+    },
+    {
+      "name": "Üye 3 Ad Soyad",
+      "student_no": "",
+      "role": "(belirlenecek)"
+    },
+    {
+      "name": "Üye 4 Ad Soyad",
+      "student_no": "",
+      "role": "(belirlenecek)"
+    }
+  ],
+  "study_area": {
+    "name": "Silivri, İstanbul",
+    "bbox": [
+      27.95,
+      41.03,
+      28.42,
+      41.27
+    ],
+    "center": [
+      41.0736,
+      28.2464
+    ],
+    "crs_projected": "EPSG:32635"
+  },
+  "listing_collection": {
+    "source": "Herkese açık emlak ilanları (elle toplandı)",
+    "start_date": "2026-10-20",
+    "end_date": "2026-12-15"
+  },
+  "sentinel2_image_date": "YYYY-MM-DD",
+  "grid_resolution_m": 30,
+  "demo_grid_resolution_m": 250,
+  "fair_price_tolerance": 0.15,
+  "spatial_cv_block_m": 2000,
+  "hosted_url": "",
+  "github_url": "https://github.com/ilhanbayazit/cbs-arsa-degerleme",
+  "zenodo_doi": ""
+}

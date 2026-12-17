@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Proje: arsa değerleme ----
+# Özel ilan verisi (URL, ilan no) ASLA GitHub'a gitmez
+data/raw/
+data/uploads/
+# Sentetik demo verisi her makinede scripts/00_make_demo_data.py ile üretilir
+data/demo/
+# Model sürümleri uygulama ilk açılışta / yeniden eğitimde üretilir
+models/
+# DEMO dönemi: gerçek veri hazır olunca aşağıdaki iki satırı silip çıktıları commit edin
+data/processed/
+outputs/

@@ -1,0 +1,10 @@
+# Build-time tools (data preparation, notebooks). NOT needed by the hosted app.
+-r requirements.txt
+earthengine-api>=1.0      # Üye 1 (optional: the JS scripts in gee/ run in the Code Editor)
+rasterio>=1.3             # Üye 1: scripts/10_gee_raster_to_grid.py
+geopandas>=1.0            # Üye 2: .gpkg / .shp output
+osmnx>=2.0                # Üye 2: scripts/11_build_osm_layers.py
+esda>=2.5                 # Üye 2: cross-check Moran's I / LISA
+libpysal>=4.10
+jupyter
+pytest
