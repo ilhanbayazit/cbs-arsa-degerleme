@@ -1,4 +1,3 @@
-
 {
   "title": "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi: Silivri, İstanbul",
   "description": "Karabük Üniversitesi BSM419 Coğrafi Bilgi Sistemleri final projesi. Silivri ilçesinde 300 gerçek arsa ilanı, 22 model özniteliği, Google Earth Engine ve OpenStreetMap verileri kullanılarak geliştirilen makine öğrenmesi tabanlı arsa değerleme ve web CBS karar destek sistemi.",
@@ -34,5 +33,6 @@
       "relation": "isSupplementedBy",
       "scheme": "url"
     }
-  ]
+  ],
+  "license": "MIT"
 }
