@@ -1,10 +1,33 @@
 """Değer haritası: tıkla-tahmin et, ilan seç, imar / değer sınıfı filtresi."""
+import numbers
+
 import folium
+import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
 import core
 from arsa import config as C
+
+
+def _fmt(v):
+    if v is None or (isinstance(v, float) and pd.isna(v)):
+        return "-"
+    if isinstance(v, numbers.Real):
+        return f"{v:,.2f}".rstrip("0").rstrip(".") if abs(v) < 100 else f"{v:,.0f}"
+    return str(v)
+
+
+def feature_table(row) -> pd.DataFrame:
+    """All remote-sensing and accessibility features of one row, rounded, with unit and source."""
+    rows = []
+    for grp, feats in [("Uzaktan algılama (GEE)", C.RS_FEATURES), ("Erişilebilirlik (OSM)", C.OSM_FEATURES)]:
+        for f_ in feats:
+            v = row.get(f_) if hasattr(row, "get") else row[f_]
+            unit, doc = C.FEATURE_DOCS.get(f_, ("", ""))
+            val = "-" if v is None or pd.isna(v) else (f"{v:,.0f}" if unit == "m" else f"{v:,.3f}")
+            rows.append({"grup": grp, "öznitelik": f_, "değer": val, "birim": unit, "açıklama": doc})
+    return pd.DataFrame(rows)
 
 st.subheader("🗺️ Arazi Değer Haritası")
 st.caption("Haritada herhangi bir noktaya tıklayın: o konum için tahmini TL/m² hesaplanır. "
@@ -56,16 +79,23 @@ elif clk and clk != st.session_state.get("h_prev_clk"):
 st.session_state["h_prev_obj"], st.session_state["h_prev_clk"] = obj, clk
 mode = st.session_state.get("h_mode")
 
+feat_df = None
 with c2:
     sel = core.nearest_listing(f, obj["lat"], obj["lng"]) if obj else None
+    if mode == "listing" and sel is None:   # clicked a non-listing marker (e.g. the last clicked point)
+        mode = "point"
     if mode == "listing" and sel is not None:
         st.markdown(f"### İlan #{int(sel['id'])}")
         st.metric("İstenen birim fiyat", f"{sel['unit_tl_m2']:,.0f} TL/m²")
         st.metric("Tahmini birim değer", f"{sel['pred_tl_m2']:,.0f} TL/m²",
                   delta=f"{(sel['value_ratio'] - 1) * 100:+.1f}% istenen/tahmin", delta_color="inverse")
         st.markdown(f"**Değer sınıfı:** {sel['value_class']}")
-        st.dataframe(sel[["imar_durumu", "m2", "fiyat_tl", "kaks", "gabari", "tapu_durumu", "kimden", "ilan_tarihi",
-                          "d_center", "d_coast", "d_mainroad", "ndvi"]].rename("değer").astype(str), use_container_width=True)
+        info = {k: sel.get(k) for k in ["imar_durumu", "m2", "fiyat_tl", "kaks", "gabari", "tapu_durumu", "kimden",
+                                         "ilan_tarihi"] if k in sel.index}
+        st.markdown("**İlan bilgileri**")
+        st.dataframe(pd.DataFrame({"alan": list(info), "değer": [_fmt(v) for v in info.values()]}),
+                     hide_index=True, use_container_width=True)
+        feat_df, feat_title = feature_table(sel), f"İlan #{int(sel['id'])}: tüm öznitelikler"
     elif mode == "point" and clk:
         st.session_state["h_click"] = (clk["lat"], clk["lng"])
         st.markdown("### Seçilen konum")
@@ -76,7 +106,11 @@ with c2:
         st.metric("Tahmini toplam değer", f"{r['pred_price_tl']:,.0f} TL")
         idx = r["pred_tl_m2"] / g["pred_tl_m2"].median() * 100
         st.metric("Fiyat endeksi (medyan = 100)", f"{idx:.0f}")
-        with st.expander("Bu konumun öznitelikleri (yerel katmanlardan)"):
-            st.dataframe(r[C.RS_FEATURES + C.OSM_FEATURES].rename("değer").round(3), use_container_width=True)
+        feat_df, feat_title = feature_table(r), "Seçilen konumun öznitelikleri (yerel katmanlardan)"
     else:
         st.info("Tahmin için haritada bir yere tıklayın.")
+
+if feat_df is not None:
+    st.markdown(f"#### {feat_title} ({len(feat_df)})")
+    st.dataframe(feat_df, hide_index=True, use_container_width=True, height=36 * (len(feat_df) + 1) + 3,
+                 column_config={"açıklama": st.column_config.TextColumn(width="large")})
