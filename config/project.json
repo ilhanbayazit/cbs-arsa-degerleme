@@ -1,4 +1,3 @@
-
 {
   "title": "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi",
   "short_title": "Silivri Arsa Değerleme",
@@ -13,12 +12,12 @@
   ],
   "study_area": {
     "name": "Silivri, İstanbul",
-   "bbox": [
-  27.9708481,
-  41.0320583,
-  28.3954521,
-  41.3637851
-],
+    "bbox": [
+      27.9708481,
+      41.0320583,
+      28.3954521,
+      41.3637851
+    ],
     "center": [
       41.0736,
       28.2464
@@ -26,16 +25,16 @@
     "crs_projected": "EPSG:32635"
   },
   "listing_collection": {
-  "source": "Herkese açık emlak ilanları (elle toplandı)",
-  "start_date": "2026-12-19",
-  "end_date": "2026-12-19"
-},
+    "source": "Herkese açık emlak ilanları (elle toplandı)",
+    "start_date": "2026-12-19",
+    "end_date": "2026-12-19"
+  },
   "sentinel2_image_date": "2026-12-17",
   "grid_resolution_m": 30,
   "demo_grid_resolution_m": 250,
   "fair_price_tolerance": 0.15,
   "spatial_cv_block_m": 2000,
-  "hosted_url": "",
+  "hosted_url": "https://ilhanbayazit-arsa-degerleme.streamlit.app/",
   "github_url": "https://github.com/ilhanbayazit/cbs-arsa-degerleme",
   "zenodo_doi": ""
 }

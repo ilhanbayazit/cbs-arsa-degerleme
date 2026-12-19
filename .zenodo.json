@@ -1,0 +1,38 @@
+
+{
+  "title": "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi: Silivri, İstanbul",
+  "description": "Karabük Üniversitesi BSM419 Coğrafi Bilgi Sistemleri final projesi. Silivri ilçesinde 300 gerçek arsa ilanı, 22 model özniteliği, Google Earth Engine ve OpenStreetMap verileri kullanılarak geliştirilen makine öğrenmesi tabanlı arsa değerleme ve web CBS karar destek sistemi.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Bayazıt, İlhan",
+      "affiliation": "Karabük Üniversitesi"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Abujayyab, Sohaib K. M.",
+      "affiliation": "Karabük Üniversitesi",
+      "type": "Supervisor"
+    }
+  ],
+  "keywords": [
+    "GIS",
+    "Machine Learning",
+    "Land Valuation",
+    "LightGBM",
+    "Remote Sensing",
+    "Google Earth Engine",
+    "OpenStreetMap",
+    "Spatial Analysis",
+    "Silivri",
+    "Streamlit"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://ilhanbayazit-arsa-degerleme.streamlit.app/",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}
