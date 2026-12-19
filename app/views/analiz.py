@@ -23,7 +23,7 @@ with t1:
                                                             "mae": "MAE (TL/m²)", "params": "En iyi parametreler"})
     st.dataframe(comp.round({"R²": 3, "RMSE (TL/m²)": 0, "MAE (TL/m²)": 0}), hide_index=True, use_container_width=True)
     st.success(f"En iyi model: **{meta['best_model']}** (sürüm {model.version}, {meta['created']})")
-    allres = C.MODELS / model.version / "cv_results.csv"
+    allres = model.dir / "cv_results.csv"
     if allres.exists():
         with st.expander("Tüm hiperparametre denemeleri"):
             st.dataframe(pd.read_csv(allres).round(3), hide_index=True, use_container_width=True)
@@ -33,13 +33,13 @@ with t2:
     def _shap(version):
         imp, values, sample = shap_importance(core.model(version), ds)
         return imp
-    imp = _shap(model.version)
+    imp = _shap(core.active_version())
     doc = {k: v[1] for k, v in C.FEATURE_DOCS.items()}
     st.markdown("Ortalama |SHAP| değeri: özniteliğin log(TL/m²) tahminine ortalama katkısı.")
     st.bar_chart(imp.sort_values(), horizontal=True)
     st.dataframe(pd.DataFrame({"öznitelik": imp.index, "ortalama |SHAP|": imp.values.round(4),
                                "açıklama": [doc.get(i, "") for i in imp.index]}), hide_index=True, use_container_width=True)
-    png = C.OUTPUTS / "shap_summary.png"
+    png = core.current_ds().outputs / "shap_summary.png"
     if png.exists():
         st.image(str(png), caption="SHAP özet grafiği (scripts/04_train_models.py)")
 
@@ -47,12 +47,12 @@ with t3:
     k = st.slider("Komşu sayısı (kNN ağırlık)", 4, 16, 8)
     import numpy as np
     @st.cache_data
-    def _moran(n, k):
+    def _moran(key, n, k):
         v = np.log(ds[C.TARGET])
         r = morans_i(v, ds["x"], ds["y"], k=k)
         Ii, p, cl = lisa(v, ds["x"], ds["y"], k=k)
         return r, cl, p
-    r, cl, p = _moran(len(ds), k)
+    r, cl, p = _moran(core.active_version(), len(ds), k)
     c1, c2, c3 = st.columns(3)
     c1.metric("Global Moran's I", f"{r.I:.3f}")
     c2.metric("z-skoru", f"{r.z:.2f}")
@@ -68,7 +68,7 @@ with t3:
                 unsafe_allow_html=True)
 
 with t4:
-    reg = load_registry()
+    reg = load_registry(core.current_ds().models)
     rows = [{"sürüm": x["version"], "tarih": x["created"], "model": x["best_model"], "n": x["n_train"],
              "R²": round(x["cv"]["r2"], 3), "RMSE": round(x["cv"]["rmse"]), "not": x.get("note", ""),
              "aktif": "✅" if x["version"] == reg["active"] else ""} for x in reg["versions"]]

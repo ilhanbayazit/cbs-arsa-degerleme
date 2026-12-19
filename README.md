@@ -123,12 +123,30 @@ python scripts/05_predict_grid.py            # ızgara TL/m² + endeks -> output
 python -m pytest -q
 ```
 
+## Veri Setleri
+
+Her ilan seti `data/datasets/<ad>/` altında kendi veri seti, modeli ve sonuçlarıyla durur; sitede kenar çubuğundaki
+**Veri seti** menüsünden geçiş yapılır. Şu an: **Silivri-300** (300 gerçek ilan, varsayılan) ve **Demo (sentetik)**.
+
+Yeni bir set eklemek için iki yol var:
+
+- Sitede **Veri Yükle ve Yeniden Eğit** sayfası → Excel / CSV / GeoJSON yükle → "Yeni veri seti oluştur".
+- Komut satırı:
+
+```powershell
+python scripts/01_import_dataset.py "C:\Users\...\Downloads\Yeni-Set.xlsx" --label "Yeni Set"
+```
+
+Excel'de "İlanlar" sayfası okunur. Evet/Hayır sütunları (elektrik, su, denize_yakin, ...) ve yol cephesi varsa modele
+öznitelik olarak girer. Her setin `raw/` klasörü (URL, ilan no, ada/parsel) ve modelleri git'e girmez; yalnızca
+`meta.json` ve herkese açık `processed/regression_dataset.csv` commit edilir. Diğer betikler de `--dataset <ad>` alır.
+
 ## Klasör Yapısı
 
 ```
 config/project.json              proje başlığı, üyeler, danışman, çalışma alanı, tarihler
 data/templates/ilan_sablonu.csv  elle veri girişi şablonu
-data/raw/                        ÖZEL: ilanlar.csv (URL + ilan no), git'e girmez
+data/datasets/<ad>/               veri setleri (raw/ özel ve git dışı, processed/ herkese açık)
 data/layers/                     çalışma zamanı katmanları: grid_features.parquet, osm_layers.csv
 gee/                             GEE Code Editor betikleri (Sentinel-2 RGB, öznitelik export)       (1)
 scripts/10_gee_raster_to_grid.py GEE GeoTIFF -> data/layers/grid_features.parquet                   (1)

@@ -67,3 +67,26 @@ def test_moran_detects_clustering():
     rng = np.random.default_rng(0)
     x, y = rng.uniform(0, 10000, 200), rng.uniform(0, 10000, 200)
     assert morans_i(x / 1000 + rng.normal(0, 0.3, 200), x, y, permutations=99).I > 0.3
+
+
+def test_coordinates_with_three_decimals_are_not_thousands():
+    df = pd.DataFrame({"imar_durumu": ["Tarla"], "m2": ["1.600"], "fiyat_tl": ["2650000"],
+                       "latitude": ["41.136"], "longitude": ["28.206"]})
+    res = validate_listings(df)
+    assert res.ok, res.errors
+    r = res.df.iloc[0]
+    assert r["longitude"] == 28.206 and r["m2"] == 1600
+
+
+def test_unit_price_column_is_not_a_phone_number():
+    df = pd.DataFrame({"imar_durumu": ["Tarla"], "m2": ["300"], "fiyat_tl": ["1600000000"],
+                       "latitude": ["41.1"], "longitude": ["28.2"], C.TARGET: ["5333333.333"]})
+    assert validate_listings(df).ok
+
+
+def test_excel_bool_fields_encoded():
+    from arsa.schema import encode_listing_features
+    df = pd.DataFrame({"imar_durumu": ["Konut"], "m2": ["300"], "fiyat_tl": ["3000000"], "latitude": ["41.1"],
+                       "longitude": ["28.2"], "elektrik": ["Evet"], "su": ["Hayır"]})
+    out = encode_listing_features(validate_listings(df).df)
+    assert out["elektrik"].iat[0] == 1 and out["su"].iat[0] == 0

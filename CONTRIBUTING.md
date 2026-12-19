@@ -23,7 +23,7 @@ değişecekse önce grupta konuşun.
 ### Herkes: ilan toplama (en az 300 toplam, kişi başı ~80)
 - [ ] `data/templates/ilan_sablonu.csv` biçiminde kendi dosyanız: `data/raw/ilanlar_<ad>.csv` (git'e girmez, grup içinde paylaşın)
 - [ ] Satıcı adı / telefon YOK, URL ve ilan no VAR, koordinat = parsel merkezi
-- [ ] Birleştirme: hepsini `data/raw/ilanlar.csv` yapın, `python scripts/02_merge_dataset.py` hatasız geçsin
+- [ ] Birleştirme: tek Excel/CSV yapın, `python scripts/01_import_dataset.py <dosya> --label "Ad"` hatasız geçsin
 
 ### Üye 1: GEE uzaktan algılama
 - [ ] `gee/01_sentinel2_rgb.js`: RGB görüntü + tarih -> rapora ekran görüntüsü, tarihi `config/project.json`'a yaz

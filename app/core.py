@@ -18,12 +18,32 @@ import streamlit as st
 from scipy.spatial import cKDTree
 
 from arsa import config as C
+from arsa import datasets as D
 from arsa.features import FeatureStore, is_demo
 from arsa.model import LoadedModel, load_registry
 from arsa.predict import predict_grid, predict_listings, reference_parcel
 
 P = C.PROJECT
 VALUE_COLORS = {"Ucuz": "#1a9641", "Makul": "#f4c542", "Pahalı": "#d7191c"}
+
+
+# ---------------------------------------------------------------------------
+# Dataset selection. A model "key" is "<dataset>/<version>", so every cache is per dataset.
+# ---------------------------------------------------------------------------
+def current_ds() -> D.Dataset:
+    if "_pending_dataset" in st.session_state:          # set by a page before rerun; applied before the widget exists
+        st.session_state["dataset"] = st.session_state.pop("_pending_dataset")
+    name = st.session_state.get("dataset")
+    names = [d.name for d in D.list_datasets()]
+    if name not in names:
+        name = D.default_dataset().name
+        st.session_state["dataset"] = name
+    return D.Dataset(name)
+
+
+def split_key(key: str):
+    ds, ver = key.split("/", 1)
+    return D.Dataset(ds), ver
 
 
 # ---------------------------------------------------------------------------
@@ -40,9 +60,13 @@ def header():
 </div>""",
         unsafe_allow_html=True,
     )
-    if is_demo():
-        st.warning("DEMO MODU: Şu an gösterilen ilanlar ve katmanlar **sentetik**tir (gerçek veri değil). "
-                   "Gerçek veri `data/raw/ilanlar.csv` ve `data/layers/` içine konunca otomatik kullanılır.")
+    ds = current_ds()
+    if ds.is_demo:
+        st.warning("DEMO MODU: Seçili veri seti **sentetik**tir (gerçek ilan değil). "
+                   "Kenar çubuğundan gerçek bir veri seti seçebilirsiniz.")
+    elif is_demo():
+        st.info(f"Veri seti: **{ds.label}** (gerçek ilanlar). Uzaktan algılama ve OSM öznitelik katmanları ise "
+                "henüz **sentetik demo** katmanlarıdır; GEE/OSM katmanları `data/layers/` içine konunca tahminler güncellenir.")
 
 
 def footer():
@@ -54,11 +78,20 @@ def footer():
 
 
 def sidebar_common():
+    D.migrate_legacy()
     with st.sidebar:
         st.markdown(f"**{P['short_title']}**")
+        all_ds = D.list_datasets()
+        if all_ds:
+            cur = current_ds()
+            names = [d.name for d in all_ds]
+            labels = {d.name: d.label + (f" · {d.meta.get('n_listings')} ilan" if d.meta.get("n_listings") else "")
+                      for d in all_ds}
+            st.selectbox("Veri seti", names, format_func=labels.get, key="dataset",
+                         help="Her veri setinin kendi modeli ve haritası vardır. Yeni set: 'Veri Yükle' sayfası.")
         st.toggle("Çevrimiçi altlık harita (isteğe bağlı)", value=True, key="basemap",
                   help="Kapalıyken sistem tamamen çevrimdışı katmanlarla çalışır.")
-        reg = load_registry()
+        reg = load_registry(current_ds().models)
         if reg.get("active"):
             st.caption(f"Aktif model: **{reg['active']}**")
 
@@ -74,25 +107,29 @@ def _run(script: str, *args):
 
 
 def ensure_ready():
-    if st.session_state.get("_ready"):
+    ds = current_ds()
+    if st.session_state.get("_ready") == ds.name:
         return
-    if not (C.LAYERS / "grid_features.parquet").exists() and not (C.DEMO / "layers" / "grid_features.parquet").exists():
-        with st.spinner("İlk çalıştırma: demo katmanları üretiliyor..."):
+    no_layers = not (C.LAYERS / "grid_features.parquet").exists() and not (C.DEMO / "layers" / "grid_features.parquet").exists()
+    if no_layers or (ds.is_demo and not ds.listings_csv.exists()):
+        with st.spinner("İlk çalıştırma: demo katmanları ve demo ilanları üretiliyor..."):
             _run("00_make_demo_data.py")
-    if not (C.PROCESSED / "regression_dataset.csv").exists():
-        with st.spinner("Veri seti birleştiriliyor..."):
-            _run("02_merge_dataset.py")
-    if not load_registry().get("active"):
-        with st.spinner("İlk model eğitiliyor (RF / XGBoost / LightGBM, mekânsal blok CV)... 1-2 dk sürebilir"):
-            _run("04_train_models.py")
-    st.session_state["_ready"] = True
+    if not ds.ready():
+        with st.spinner(f"{ds.label}: veri seti birleştiriliyor..."):
+            _run("02_merge_dataset.py", "--dataset", ds.name)
+    if not load_registry(ds.models).get("active"):
+        with st.spinner(f"{ds.label}: model eğitiliyor (RF / XGBoost / LightGBM, mekânsal blok CV)... 1-2 dk sürebilir"):
+            _run("04_train_models.py", "--dataset", ds.name)
+    st.session_state["_ready"] = ds.name
 
 
 # ---------------------------------------------------------------------------
 # Cached data
 # ---------------------------------------------------------------------------
 def active_version() -> str:
-    return load_registry().get("active")
+    """Model key '<dataset>/<version>' of the selected dataset."""
+    ds = current_ds()
+    return f"{ds.name}/{load_registry(ds.models).get('active')}"
 
 
 @st.cache_resource
@@ -101,8 +138,9 @@ def store() -> FeatureStore:
 
 
 @st.cache_resource
-def model(version: str) -> LoadedModel:
-    return LoadedModel(version)
+def model(key: str) -> LoadedModel:
+    ds, ver = split_key(key)
+    return LoadedModel(ds.models, ver)
 
 
 def current_model() -> LoadedModel:
@@ -110,43 +148,54 @@ def current_model() -> LoadedModel:
 
 
 @st.cache_data
-def base_dataset() -> pd.DataFrame:
-    return pd.read_csv(C.PROCESSED / "regression_dataset.csv")
+def _base_dataset(name: str, mtime: float) -> pd.DataFrame:
+    return pd.read_csv(D.Dataset(name).regression_csv)
 
 
-def uploaded_dataset() -> pd.DataFrame:
-    files = sorted(C.UPLOADS.glob("*.csv"))
+def base_dataset(ds: D.Dataset | None = None) -> pd.DataFrame:
+    ds = ds or current_ds()
+    return _base_dataset(ds.name, ds.regression_csv.stat().st_mtime)
+
+
+def uploaded_dataset(ds: D.Dataset | None = None) -> pd.DataFrame:
+    ds = ds or current_ds()
+    files = sorted(ds.uploads.glob("*.csv"))
     return pd.concat([pd.read_csv(f).assign(source=f.stem) for f in files], ignore_index=True) if files else pd.DataFrame()
 
 
-def training_dataset() -> pd.DataFrame:
-    up = uploaded_dataset()
-    base = base_dataset().assign(source="ana veri seti")
+def training_dataset(ds: D.Dataset | None = None) -> pd.DataFrame:
+    ds = ds or current_ds()
+    up = uploaded_dataset(ds)
+    base = base_dataset(ds).assign(source="ana veri seti")
     return pd.concat([base, up], ignore_index=True) if len(up) else base
 
 
-def upload_signature() -> tuple:
-    return tuple(sorted(f.name for f in C.UPLOADS.glob("*.csv")))
+def upload_signature(ds: D.Dataset | None = None) -> tuple:
+    ds = ds or current_ds()
+    return tuple(sorted(f.name for f in ds.uploads.glob("*.csv")))
 
 
-def listings_with_pred(version: str) -> pd.DataFrame:
-    return _listings_with_pred(version, upload_signature())
-
-
-@st.cache_data
-def _listings_with_pred(version: str, sig: tuple) -> pd.DataFrame:
-    df = training_dataset()
-    return predict_listings(model(version), store(), df)
-
-
-def grid_pred(version: str, imar: str) -> pd.DataFrame:
-    return _grid_pred(version, imar, upload_signature())
+def listings_with_pred(key: str) -> pd.DataFrame:
+    ds, _ = split_key(key)
+    return _listings_with_pred(key, upload_signature(ds))
 
 
 @st.cache_data
-def _grid_pred(version: str, imar: str, sig: tuple) -> pd.DataFrame:
-    parcel = reference_parcel(training_dataset(), imar)
-    g = predict_grid(model(version), store(), parcel)
+def _listings_with_pred(key: str, sig: tuple) -> pd.DataFrame:
+    ds, _ = split_key(key)
+    return predict_listings(model(key), store(), training_dataset(ds))
+
+
+def grid_pred(key: str, imar: str) -> pd.DataFrame:
+    ds, _ = split_key(key)
+    return _grid_pred(key, imar, upload_signature(ds))
+
+
+@st.cache_data
+def _grid_pred(key: str, imar: str, sig: tuple) -> pd.DataFrame:
+    ds, _ = split_key(key)
+    parcel = reference_parcel(training_dataset(ds), imar)
+    g = predict_grid(model(key), store(), parcel)
     return g[["lat", "lon", "x", "y", "pred_tl_m2", "index"]]
 
 

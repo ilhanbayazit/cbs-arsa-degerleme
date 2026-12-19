@@ -24,7 +24,9 @@ from sklearn.model_selection import GroupKFold
 
 from . import config as C
 
-REGISTRY = C.MODELS / "registry.json"
+
+def _registry(models_dir: Path) -> Path:
+    return Path(models_dir) / "registry.json"
 
 
 def _rf(**p):
@@ -97,9 +99,9 @@ class TrainResult:
     meta: dict
 
 
-def train_all(df: pd.DataFrame, quick: bool = False, note: str = "", log=print) -> TrainResult:
+def train_all(df: pd.DataFrame, models_dir: Path, quick: bool = False, note: str = "", log=print) -> TrainResult:
     df = df.dropna(subset=[C.TARGET]).reset_index(drop=True)
-    feats = [f for f in C.FEATURES if f in df.columns]
+    feats = [f for f in C.FEATURES + C.OPTIONAL_LISTING_FEATURES if f in df.columns and df[f].notna().any()]
     X = df[feats].astype(float)
     y = df[C.TARGET].to_numpy(float)
     groups = spatial_blocks(df["x"], df["y"])
@@ -118,8 +120,9 @@ def train_all(df: pd.DataFrame, quick: bool = False, note: str = "", log=print) 
     params = json.loads(best["params"])
     final = make(**params).fit(X, np.log(y))
 
-    version = _next_version()
-    vdir = C.MODELS / version
+    models_dir = Path(models_dir)
+    version = _next_version(models_dir)
+    vdir = models_dir / version
     vdir.mkdir(parents=True, exist_ok=True)
     joblib.dump(final, vdir / "model.joblib")
     table.to_csv(vdir / "cv_results.csv", index=False)
@@ -129,6 +132,7 @@ def train_all(df: pd.DataFrame, quick: bool = False, note: str = "", log=print) 
         "best_model": best["model"],
         "params": params,
         "features": feats,
+        "defaults": {f: float(X[f].median()) if X[f].notna().any() else 0.0 for f in feats},
         "n_train": int(len(df)),
         "cv": {"r2": float(best["r2"]), "rmse": float(best["rmse"]), "mae": float(best["mae"]),
                "scheme": f"GroupKFold, {C.PROJECT['spatial_cv_block_m']} m mekânsal bloklar"},
@@ -138,55 +142,66 @@ def train_all(df: pd.DataFrame, quick: bool = False, note: str = "", log=print) 
         "demo": bool(df.get("is_demo", pd.Series([False])).any()),
     }
     (vdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    reg = load_registry()
+    reg = load_registry(models_dir)
     reg["versions"].append({k: meta[k] for k in ("version", "created", "best_model", "n_train", "note")} | {"cv": meta["cv"]})
     reg["active"] = version
-    _save_registry(reg)
+    _save_registry(reg, models_dir)
     return TrainResult(version, best["model"], table, summary, meta)
 
 
-def load_registry() -> dict:
-    if REGISTRY.exists():
-        return json.loads(REGISTRY.read_text(encoding="utf-8"))
+def load_registry(models_dir: Path) -> dict:
+    f = _registry(models_dir)
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
     return {"active": None, "versions": []}
 
 
-def _save_registry(reg: dict):
-    C.MODELS.mkdir(parents=True, exist_ok=True)
-    REGISTRY.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+def _save_registry(reg: dict, models_dir: Path):
+    Path(models_dir).mkdir(parents=True, exist_ok=True)
+    _registry(models_dir).write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def set_active(version: str):
-    reg = load_registry()
+def set_active(version: str, models_dir: Path):
+    reg = load_registry(models_dir)
     reg["active"] = version
-    _save_registry(reg)
+    _save_registry(reg, models_dir)
 
 
-def _next_version() -> str:
-    existing = [int(p.name[1:]) for p in C.MODELS.glob("v[0-9][0-9][0-9]") if p.is_dir()]
+def _next_version(models_dir: Path) -> str:
+    existing = [int(p.name[1:]) for p in Path(models_dir).glob("v[0-9][0-9][0-9]") if p.is_dir()]
     return f"v{(max(existing) + 1 if existing else 1):03d}"
 
 
 class LoadedModel:
-    def __init__(self, version: str | None = None):
-        reg = load_registry()
+    def __init__(self, models_dir: Path, version: str | None = None):
+        reg = load_registry(models_dir)
         version = version or reg.get("active")
         if not version:
             raise FileNotFoundError("Eğitilmiş model yok. `python scripts/04_train_models.py` çalıştırın.")
-        vdir = C.MODELS / version
+        vdir = Path(models_dir) / version
+        self.dir = vdir
         self.version = version
         self.model = joblib.load(vdir / "model.joblib")
         self.meta = json.loads((vdir / "meta.json").read_text(encoding="utf-8"))
         self.features = self.meta["features"]
 
+    def matrix(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Model input; features the frame lacks (e.g. optional Evet/Hayır fields) get the training median."""
+        defaults = self.meta.get("defaults", {})
+        X = pd.DataFrame(index=df.index)
+        for f in self.features:
+            col = pd.to_numeric(df[f], errors="coerce") if f in df.columns else pd.Series(np.nan, index=df.index)
+            X[f] = col.fillna(defaults.get(f, 0.0)) if f in C.OPTIONAL_LISTING_FEATURES else col
+        return X.astype(float)
+
     def predict(self, df: pd.DataFrame) -> np.ndarray:
-        return np.exp(self.model.predict(df[self.features].astype(float)))
+        return np.exp(self.model.predict(self.matrix(df)))
 
 
 def shap_importance(model: LoadedModel, X: pd.DataFrame, max_rows: int = 500):
     """Return (mean |SHAP| per feature, shap values, sample) for the loaded model."""
     import shap
-    sample = X[model.features].astype(float)
+    sample = model.matrix(X)
     if len(sample) > max_rows:
         sample = sample.sample(max_rows, random_state=0)
     values = shap.TreeExplainer(model.model).shap_values(sample)

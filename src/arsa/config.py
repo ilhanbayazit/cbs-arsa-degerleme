@@ -70,6 +70,15 @@ OSM_LAYERS = {
 OSM_FEATURES = list(OSM_LAYERS)
 
 FEATURES = LISTING_FEATURES + RS_FEATURES + OSM_FEATURES
+
+# Optional listing fields (Evet/Hayır -> 1/0, plus road frontage). Used by the model only when the
+# dataset has them; a location query without them gets the training median.
+BOOL_LISTING_FIELDS = [
+    "krediye_uygun", "takas", "elektrik", "su", "dogalgaz", "kanalizasyon", "yolu_acilmis",
+    "ana_yola_yakin", "denize_yakin", "kose_parsel", "ifrazli", "parselli", "projeli",
+    "deniz_manzarasi", "doga_manzarasi",
+]
+OPTIONAL_LISTING_FEATURES = ["yol_cephesi_m"] + BOOL_LISTING_FIELDS
 TARGET = "unit_tl_m2"
 
 FEATURE_DOCS = {
@@ -95,6 +104,8 @@ FEATURE_DOCS = {
     "d_hospital": ("m", "OSM: hastane / sağlık ocağına uzaklık"),
     "d_park": ("m", "OSM: park / yeşil alana uzaklık"),
     "d_coast": ("m", "OSM: kıyı çizgisine uzaklık"),
+    "yol_cephesi_m": ("m", "İlan: yol cephesi (isteğe bağlı)"),
+    **{f: ("0/1", f"İlan: {f.replace('_', ' ')} (Evet = 1, isteğe bağlı)") for f in BOOL_LISTING_FIELDS},
 }
 
 

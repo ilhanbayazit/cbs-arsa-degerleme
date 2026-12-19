@@ -21,8 +21,9 @@ TEMPLATE_COLUMNS = [
     "latitude", "longitude", "notlar",
 ]
 REQUIRED = ["imar_durumu", "m2", "fiyat_tl", "latitude", "longitude"]
-PRIVATE_COLUMNS = ["ilan_no", "url", "notlar"]   # never published on GitHub
+PRIVATE_COLUMNS = ["ilan_no", "url", "notlar", "toplayan", "ada_no", "parsel_no", "pafta_no", "koordinat"]   # never published on GitHub
 FORBIDDEN_HINTS = ["satici", "satıcı", "telefon", "phone", "tel_no", "gsm", "isim", "ad_soyad", "owner"]
+NUMERIC_KNOWN = {C.TARGET, "birim_fiyat_kontrol", "yol_cephesi_m", "id", "x", "y", *C.FEATURES}
 PHONE_RE = re.compile(r"(?<!\d)(?:\+?90|0)?\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}(?!\d)")
 
 
@@ -37,8 +38,12 @@ class ValidationResult:
         return not self.errors and self.df is not None and len(self.df) > 0
 
 
-def _to_float(s: pd.Series) -> pd.Series:
-    """Parse Turkish-formatted numbers: '1.250.000' -> 1250000, '0,30' -> 0.30."""
+def _to_float(s: pd.Series, thousands: bool = False) -> pd.Series:
+    """Parse Turkish-formatted numbers: '1.250.000' -> 1250000, '0,30' -> 0.30.
+
+    A single dot followed by 3 digits ('1.250') is read as a thousands separator only when
+    ``thousands`` is True (m², price); for coordinates / KAKS it stays a decimal point.
+    """
     def conv(v):
         if pd.isna(v):
             return np.nan
@@ -51,7 +56,7 @@ def _to_float(s: pd.Series) -> pd.Series:
             return 99.0
         if "," in t:
             t = t.replace(".", "").replace(",", ".")
-        elif t.count(".") > 1 or re.fullmatch(r"\d{1,3}(\.\d{3})+", t):
+        elif t.count(".") > 1 or (thousands and re.fullmatch(r"\d{1,3}(\.\d{3})+", t)):
             t = t.replace(".", "")
         try:
             return float(t)
@@ -73,6 +78,12 @@ def _match_class(v, classes: list[str]) -> str:
 def read_any(file, name: str) -> pd.DataFrame:
     """Read CSV (comma or semicolon) or GeoJSON point file into a DataFrame."""
     name = name.lower()
+    if name.endswith((".xlsx", ".xlsm", ".xls")):
+        xl = pd.ExcelFile(file)
+        sheet = next((s for s in xl.sheet_names if s.strip().lower() in ("ilanlar", "ilan", "listings", "data")),
+                     xl.sheet_names[0])
+        df = pd.read_excel(xl, sheet_name=sheet)
+        return df.dropna(how="all")
     if name.endswith((".geojson", ".json")):
         gj = json.load(file)
         rows = []
@@ -102,8 +113,10 @@ def validate_listings(df: pd.DataFrame, require_price: bool = True) -> Validatio
     if bad:
         res.errors.append(f"Kişisel veri sütunları yasak (satıcı adı/telefon): {', '.join(bad)}. Bu sütunları silip tekrar yükleyin.")
     text_cols = [c for c in df.select_dtypes(include=["object", "string"]).columns
-                 if c not in ("ilan_no", "url", "latitude", "longitude", "m2", "fiyat_tl", "kaks", "gabari")]
+                 if c not in ("ilan_no", "url", "ada_no", "parsel_no", "pafta_no", "latitude", "longitude", "m2", "fiyat_tl", "kaks", "gabari")]
     for c in text_cols:
+        if c in NUMERIC_KNOWN:
+            continue   # known numeric field (e.g. unit price), not free text
         if df[c].astype(str).str.contains(PHONE_RE).any():
             res.errors.append(f"'{c}' sütununda telefon numarasına benzeyen değer var. Telefon numarası kaydedilmemeli.")
 
@@ -115,7 +128,7 @@ def validate_listings(df: pd.DataFrame, require_price: bool = True) -> Validatio
 
     for c in ["m2", "fiyat_tl", "kaks", "gabari", "latitude", "longitude"]:
         if c in df.columns:
-            df[c] = _to_float(df[c])
+            df[c] = _to_float(df[c], thousands=c in ("m2", "fiyat_tl"))
         else:
             df[c] = np.nan
 
@@ -174,6 +187,13 @@ def encode_listing_features(df: pd.DataFrame) -> pd.DataFrame:
     out["log_m2"] = np.log(out["m2"].astype(float))
     out["kaks"] = out["kaks"].astype(float).fillna(0.0)
     out["gabari"] = out["gabari"].astype(float).fillna(0.0)
+    yes = {"evet": 1.0, "e": 1.0, "var": 1.0, "true": 1.0, "1": 1.0, "1.0": 1.0,
+           "hayır": 0.0, "hayir": 0.0, "h": 0.0, "yok": 0.0, "false": 0.0, "0": 0.0, "0.0": 0.0}
+    for c in C.BOOL_LISTING_FIELDS:
+        if c in out.columns:
+            out[c] = out[c].map(lambda v: np.nan if pd.isna(v) else yes.get(str(v).strip().lower(), np.nan))
+    if "yol_cephesi_m" in out.columns:
+        out["yol_cephesi_m"] = _to_float(out["yol_cephesi_m"])
     return out
 
 

@@ -132,7 +132,11 @@ def main():
         "longitude": jitter_lon.round(6),
         "notlar": "SENTETİK DEMO VERİSİ",
     })
-    listings.to_csv(C.DEMO / "ilanlar_demo.csv", index=False)
+    from arsa.datasets import DEMO_NAME, Dataset
+    demo = Dataset(DEMO_NAME)
+    demo.raw.mkdir(parents=True, exist_ok=True)
+    listings.to_csv(demo.listings_csv, index=False)
+    demo.write_meta(label="Demo (sentetik)", demo=True, source="scripts/00_make_demo_data.py", n_listings=n)
     print(f"Demo katmanları: {out} | grid {len(grid)} hücre ({RES} m) | OSM {len(osm)} nokta | {n} sentetik ilan")
 
 

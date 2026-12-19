@@ -230,6 +230,14 @@ data/uploads/
 data/demo/
 # Model sürümleri uygulama ilk açılışta / yeniden eğitimde üretilir
 models/
-# DEMO dönemi: gerçek veri hazır olunca aşağıdaki iki satırı silip çıktıları commit edin
+# Eski düzen (artık data/datasets/<ad>/ kullanılıyor)
 data/processed/
 outputs/
+# Veri setleri: yalnızca meta.json ve herkese açık processed/ klasörü commit edilir.
+# raw/ (URL, ilan no, ada/parsel), modeller, eklenen ilanlar ve çıktılar git'e girmez.
+data/datasets/*/raw/
+data/datasets/*/models/
+data/datasets/*/uploads/
+data/datasets/*/outputs/
+# Demo seti her makinede üretilir
+data/datasets/demo/
