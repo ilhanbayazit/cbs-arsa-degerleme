@@ -101,7 +101,7 @@ class TrainResult:
 
 def train_all(df: pd.DataFrame, models_dir: Path, quick: bool = False, note: str = "", log=print) -> TrainResult:
     df = df.dropna(subset=[C.TARGET]).reset_index(drop=True)
-    feats = [f for f in C.FEATURES + C.OPTIONAL_LISTING_FEATURES if f in df.columns and df[f].notna().any()]
+    feats = list(C.FEATURES)
     X = df[feats].astype(float)
     y = df[C.TARGET].to_numpy(float)
     groups = spatial_blocks(df["x"], df["y"])

@@ -241,3 +241,20 @@ data/datasets/*/uploads/
 data/datasets/*/outputs/
 # Demo seti her makinede üretilir
 data/datasets/demo/
+# ---- Final proje yayin ayarlari ----
+
+# Gecici dosyalar
+/cache/
+
+# Eski veri seti ve raster
+/data/datasets/silivri-300-gercek/
+/data/layers/silivri_rs_features.tif
+
+# Ozel rapor ve ilan referanslari
+Ozel_Ek_Ilan_Referanslari.csv
+
+# Nihai model ve analiz ciktilarina izin ver
+!/data/datasets/silivri-300-final/models/
+!/data/datasets/silivri-300-final/models/**
+!/data/datasets/silivri-300-final/outputs/
+!/data/datasets/silivri-300-final/outputs/**

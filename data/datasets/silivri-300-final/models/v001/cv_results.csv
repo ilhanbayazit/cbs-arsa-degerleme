@@ -1,0 +1,13 @@
+model,params,r2,rmse,mae,sec
+LightGBM,"{""n_estimators"": 400, ""learning_rate"": 0.03, ""num_leaves"": 31, ""min_child_samples"": 10, ""subsample"": 0.8, ""subsample_freq"": 1, ""colsample_bytree"": 0.8}",0.6863957904708216,4547.105056429293,2378.207062175764,0.7
+LightGBM,"{""n_estimators"": 400, ""learning_rate"": 0.03, ""num_leaves"": 15, ""min_child_samples"": 10, ""subsample"": 0.8, ""subsample_freq"": 1, ""colsample_bytree"": 0.8}",0.6859670676176066,4550.212128951636,2382.3064339594816,0.5
+RandomForest,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 1, ""max_features"": 0.5}",0.6807552939284043,4587.815016692582,2423.687156771774,1.5
+XGBoost,"{""n_estimators"": 400, ""learning_rate"": 0.03, ""max_depth"": 4, ""subsample"": 0.8, ""colsample_bytree"": 0.8}",0.6781649356599593,4606.390226739607,2327.3491314551015,1.1
+RandomForest,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 3, ""max_features"": 0.5}",0.6762813334798925,4619.850457255017,2405.8182230539246,1.5
+RandomForest,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 3, ""max_features"": 0.5}",0.6761795050689533,4620.577006402046,2407.926851012126,1.5
+RandomForest,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 1, ""max_features"": 0.5}",0.6757497017147127,4623.642409897269,2420.6210728726865,1.5
+LightGBM,"{""n_estimators"": 400, ""learning_rate"": 0.08, ""num_leaves"": 31, ""min_child_samples"": 10, ""subsample"": 0.8, ""subsample_freq"": 1, ""colsample_bytree"": 0.8}",0.674805179301588,4630.371714744225,2365.25460699314,0.8
+LightGBM,"{""n_estimators"": 400, ""learning_rate"": 0.08, ""num_leaves"": 15, ""min_child_samples"": 10, ""subsample"": 0.8, ""subsample_freq"": 1, ""colsample_bytree"": 0.8}",0.6722831144979201,4648.292575792362,2423.4139053087124,0.5
+XGBoost,"{""n_estimators"": 400, ""learning_rate"": 0.08, ""max_depth"": 4, ""subsample"": 0.8, ""colsample_bytree"": 0.8}",0.6616609103761928,4723.023806675699,2371.2313642367935,0.9
+XGBoost,"{""n_estimators"": 400, ""learning_rate"": 0.03, ""max_depth"": 6, ""subsample"": 0.8, ""colsample_bytree"": 0.8}",0.6408369561764087,4866.199034112869,2454.464395431533,1.8
+XGBoost,"{""n_estimators"": 400, ""learning_rate"": 0.08, ""max_depth"": 6, ""subsample"": 0.8, ""colsample_bytree"": 0.8}",0.6215141234834936,4995.384080977534,2516.1297812487205,1.4

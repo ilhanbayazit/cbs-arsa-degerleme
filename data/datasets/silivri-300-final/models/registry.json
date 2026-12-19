@@ -1,0 +1,18 @@
+{
+  "active": "v001",
+  "versions": [
+    {
+      "version": "v001",
+      "created": "2026-12-19T17:41:32",
+      "best_model": "LightGBM",
+      "n_train": 300,
+      "note": "scripts/04_train_models.py",
+      "cv": {
+        "r2": 0.6863957904708216,
+        "rmse": 4547.105056429293,
+        "mae": 2378.207062175764,
+        "scheme": "GroupKFold, 2000 m mekânsal bloklar"
+      }
+    }
+  ]
+}

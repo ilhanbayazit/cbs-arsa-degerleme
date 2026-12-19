@@ -62,7 +62,7 @@ def build_dataset(ds: Dataset, store: FeatureStore | None = None, log=print) -> 
         log(f"UYARI: {w}")
     if not res.ok:
         raise PipelineError("\n".join(res.errors))
-    full = store.add_location_features(res.df, keep_existing=True)
+    full = store.add_location_features(res.df, keep_existing=False)
     full = encode_listing_features(full)
     full.insert(0, "id", range(1, len(full) + 1))
     full["is_demo"] = int(ds.is_demo)

@@ -1,0 +1,95 @@
+{
+  "version": "v001",
+  "created": "2026-12-19T17:41:32",
+  "best_model": "LightGBM",
+  "params": {
+    "n_estimators": 400,
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "min_child_samples": 10,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8
+  },
+  "features": [
+    "imar_code",
+    "kaks",
+    "gabari",
+    "log_m2",
+    "tapu_code",
+    "ndvi",
+    "ndbi",
+    "mndwi",
+    "viirs",
+    "elevation",
+    "slope",
+    "built_frac",
+    "tree_frac",
+    "built_change",
+    "d_center",
+    "d_mainroad",
+    "d_highway",
+    "d_transit",
+    "d_school",
+    "d_hospital",
+    "d_park",
+    "d_coast"
+  ],
+  "defaults": {
+    "imar_code": 0.0,
+    "kaks": 0.0,
+    "gabari": 0.0,
+    "log_m2": 6.590919552099718,
+    "tapu_code": 0.0,
+    "ndvi": 0.295293405,
+    "ndbi": 0.06557626750000001,
+    "mndwi": -0.46237275,
+    "viirs": 4.620909,
+    "elevation": 86.000305,
+    "slope": 2.92820485,
+    "built_frac": 0.21949828500000002,
+    "tree_frac": 0.018244013,
+    "built_change": 0.00029007981500000005,
+    "d_center": 13925.495117335951,
+    "d_mainroad": 1676.547753929729,
+    "d_highway": 4389.436546041926,
+    "d_transit": 1540.5814549379272,
+    "d_school": 3181.3547188074294,
+    "d_hospital": 6065.379818404997,
+    "d_park": 3226.0729212616834,
+    "d_coast": 7758.078394392393
+  },
+  "n_train": 300,
+  "cv": {
+    "r2": 0.6863957904708216,
+    "rmse": 4547.105056429293,
+    "mae": 2378.207062175764,
+    "scheme": "GroupKFold, 2000 m mekânsal bloklar"
+  },
+  "comparison": [
+    {
+      "model": "LightGBM",
+      "r2": 0.6863957904708216,
+      "rmse": 4547.105056429293,
+      "mae": 2378.207062175764,
+      "params": "{\"n_estimators\": 400, \"learning_rate\": 0.03, \"num_leaves\": 31, \"min_child_samples\": 10, \"subsample\": 0.8, \"subsample_freq\": 1, \"colsample_bytree\": 0.8}"
+    },
+    {
+      "model": "RandomForest",
+      "r2": 0.6807552939284043,
+      "rmse": 4587.815016692582,
+      "mae": 2423.687156771774,
+      "params": "{\"n_estimators\": 300, \"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": 0.5}"
+    },
+    {
+      "model": "XGBoost",
+      "r2": 0.6781649356599593,
+      "rmse": 4606.390226739607,
+      "mae": 2327.3491314551015,
+      "params": "{\"n_estimators\": 400, \"learning_rate\": 0.03, \"max_depth\": 4, \"subsample\": 0.8, \"colsample_bytree\": 0.8}"
+    }
+  ],
+  "quick": false,
+  "note": "scripts/04_train_models.py",
+  "demo": false
+}
