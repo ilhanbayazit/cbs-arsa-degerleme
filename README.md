@@ -1,4 +1,4 @@
-﻿# Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi
+# Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi
 
 [![DOI](https://zenodo.org/badge/github/1500653245.svg)](https://doi.org/10.5281/zenodo.25421098)
 
@@ -22,7 +22,7 @@
 - [Canlı Streamlit uygulaması](https://ilhanbayazit-arsa-degerleme.streamlit.app/)
 - [GitHub kaynak kodları](https://github.com/ilhanbayazit/cbs-arsa-degerleme)
 - [GitHub v1.0.1 sürümü](https://github.com/ilhanbayazit/cbs-arsa-degerleme/releases/tag/v1.0.1)
-- [Zenodo v1.0.1 akademik arşivi](https://doi.org/10.5281/zenodo.25421644)
+- [Zenodo v1.0.1 akademik arşivi](https://doi.org/10.5281/zenodo.25429220)
 - [Zenodo tüm sürümler](https://doi.org/10.5281/zenodo.25421098)
 
 ## Projenin Amacı
@@ -245,7 +245,7 @@ cbs-arsa-degerleme/
 
 Bayazıt, İ. (2026). Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (v1.0.1). Zenodo.
 
-https://doi.org/10.5281/zenodo.25421644
+https://doi.org/10.5281/zenodo.25429220
 
 Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab.
 
