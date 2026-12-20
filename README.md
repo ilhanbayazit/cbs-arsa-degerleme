@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/github/1500653245.svg)](https://doi.org/10.5281/zenodo.25421098)
 
-**Proje sürümü:** v1.0.1 | **Aktif model:** LightGBM v001
+**Proje sürümü:** v1.0.3 | **Aktif model:** LightGBM v001
 
 ## Proje Bilgileri
 
@@ -21,8 +21,8 @@
 
 - [Canlı Streamlit uygulaması](https://ilhanbayazit-arsa-degerleme.streamlit.app/)
 - [GitHub kaynak kodları](https://github.com/ilhanbayazit/cbs-arsa-degerleme)
-- [GitHub v1.0.1 sürümü](https://github.com/ilhanbayazit/cbs-arsa-degerleme/releases/tag/v1.0.1)
-- [Zenodo v1.0.1 akademik arşivi](https://doi.org/10.5281/zenodo.25429220)
+- [GitHub v1.0.3 sürümü](https://github.com/ilhanbayazit/cbs-arsa-degerleme/releases/tag/v1.0.3)
+- [Zenodo v1.0.3 akademik arşivi](https://doi.org/10.5281/zenodo.25429220)
 - [Zenodo tüm sürümler](https://doi.org/10.5281/zenodo.25421098)
 
 ## Projenin Amacı
@@ -243,7 +243,7 @@ cbs-arsa-degerleme/
 
 ## Akademik Arşiv ve Atıf
 
-Bayazıt, İ. (2026). Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (v1.0.1). Zenodo.
+Bayazıt, İ. (2026). Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (v1.0.3). Zenodo.
 
 https://doi.org/10.5281/zenodo.25429220
 
