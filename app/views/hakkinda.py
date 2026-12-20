@@ -1,4 +1,5 @@
 """Proje, yöntem ve veri kaynakları."""
+from pathlib import Path
 import pandas as pd
 import streamlit as st
 
@@ -17,6 +18,24 @@ st.markdown(f"""
 - **Sentinel-2 görüntü tarihi:** {P['sentinel2_image_date']}
 - **GitHub:** {P['github_url']}  {('· **DOI:** ' + P['zenodo_doi']) if P['zenodo_doi'] else ''}
 """)
+st.markdown("#### Çalışma Alanı — Sentinel-2 Uydu Görüntüsü")
+
+image_path = (
+    Path(__file__).resolve().parents[2]
+    / "docs"
+    / "image"
+    / "silivri_sentinel2_2026-12-17_etiketli.png"
+)
+
+if image_path.exists():
+    st.image(
+        str(image_path),
+        caption="Silivri, İstanbul | Sentinel-2 RGB | 17.12.2026 | Kaynak: Copernicus / Google Earth Engine",
+        use_container_width=True
+    )
+else:
+    st.warning("Uydu görüntüsü dosyası bulunamadı.")
+
 st.markdown("#### Grup üyeleri")
 st.dataframe(pd.DataFrame(P["members"]).rename(columns={"name": "Ad Soyad", "student_no": "Öğrenci No", "role": "Sorumluluk"}),
              hide_index=True, use_container_width=True)
