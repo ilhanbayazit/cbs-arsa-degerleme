@@ -50,16 +50,7 @@ def split_key(key: str):
 # Layout
 # ---------------------------------------------------------------------------
 def header():
-    """Title, members, advisor and disclaimer: shown on EVERY page (brief requirement)."""
-    st.markdown(
-        f"""
-<div style="border-bottom:1px solid #ddd;padding-bottom:.4rem;margin-bottom:.6rem">
-  <div style="font-size:1.35rem;font-weight:700;line-height:1.3">{P['title']}</div>
-  <div style="font-size:.9rem;color:#555">{P['course']} · Çalışma alanı: {P['study_area']['name']}</div>
-  <div style="font-size:.9rem"><b>Grup üyeleri:</b> {C.members_text()} &nbsp;·&nbsp; <b>Danışman:</b> {P['advisor']}</div>
-</div>""",
-        unsafe_allow_html=True,
-    )
+   
     ds = current_ds()
     if ds.is_demo:
         st.warning("DEMO MODU: Seçili veri seti **sentetik**tir (gerçek ilan değil). "
